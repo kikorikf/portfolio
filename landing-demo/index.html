@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowDesk — Smart Customer Support Platform</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff; --bg2: #f8fafc; --bg3: #f1f5f9;
+      --text: #0f172a; --muted: #64748b; --muted2: #94a3b8;
+      --blue: #6366f1; --blue2: #818cf8; --blue-light: #eef2ff;
+      --green: #10b981; --border: #e2e8f0;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', -apple-system, sans-serif; color: var(--text); line-height: 1.6; }
+
+    /* DEMO RIBBON */
+    .ribbon {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      color: #fff; text-align: center; padding: .45rem 1rem;
+      font-size: .78rem; font-weight: 500;
+    }
+    .ribbon a { color: #fff; font-weight: 700; margin-left: .5rem; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 99;
+      background: rgba(255,255,255,0.9); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+    }
+    .logo { font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: .5rem; }
+    .logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--blue), var(--blue2));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: .9rem;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .15s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right { display: flex; gap: .75rem; align-items: center; }
+    .btn-nav-ghost { background: none; border: 1px solid var(--border); color: var(--text); padding: .45rem 1.1rem; border-radius: 8px; font-size: .85rem; font-weight: 600; cursor: pointer; transition: border-color .15s; }
+    .btn-nav-ghost:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-nav {
+      background: var(--blue); color: #fff; border: none;
+      padding: .45rem 1.1rem; border-radius: 8px; font-size: .85rem; font-weight: 600;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .btn-nav:hover { opacity: .88; }
+
+    /* HERO */
+    .hero {
+      padding: 7rem 5% 5rem; text-align: center;
+      background: linear-gradient(180deg, #fafbff 0%, #fff 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -300px; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(99,102,241,.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--blue-light); color: var(--blue);
+      border: 1px solid rgba(99,102,241,.2);
+      border-radius: 99px; padding: .3rem 1rem; font-size: .8rem; font-weight: 600;
+      margin-bottom: 1.75rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.75rem); font-weight: 900;
+      line-height: 1.08; margin-bottom: 1.25rem;
+      letter-spacing: -.02em;
+    }
+    .hero h1 em { font-style: normal; background: linear-gradient(135deg, var(--blue) 0%, #a78bfa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 540px; margin: 0 auto 2.5rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .btn-cta {
+      background: var(--blue); color: #fff; border: none;
+      padding: .85rem 2rem; border-radius: 12px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; text-decoration: none;
+      box-shadow: 0 4px 20px rgba(99,102,241,.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,.45); }
+    .btn-outline-lg {
+      background: transparent; color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: .85rem 2rem; border-radius: 12px; font-size: 1rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: border-color .15s;
+    }
+    .btn-outline-lg:hover { border-color: var(--blue); color: var(--blue); }
+    .hero-note { font-size: .8rem; color: var(--muted2); }
+
+    /* HERO PREVIEW */
+    .hero-img {
+      max-width: 900px; margin: 3rem auto 0;
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 20px; padding: .5rem;
+      box-shadow: 0 24px 80px rgba(0,0,0,.1);
+      overflow: hidden;
+    }
+    .fake-browser {
+      background: #f8fafc; border-bottom: 1px solid var(--border);
+      padding: .6rem 1rem; display: flex; align-items: center; gap: .5rem;
+    }
+    .dot-row { display: flex; gap: .35rem; }
+    .dot-row span { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-row .r { background: #ff5f57; }
+    .dot-row .y { background: #febc2e; }
+    .dot-row .g { background: #28c840; }
+    .url-bar { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: .25rem .75rem; font-size: .75rem; color: var(--muted); text-align: center; }
+    .app-preview {
+      display: grid; grid-template-columns: 200px 1fr;
+      min-height: 380px; text-align: left;
+    }
+    .app-sidebar { background: #1e1b4b; padding: 1rem 0; }
+    .app-logo { padding: .75rem 1rem 1rem; color: #fff; font-weight: 800; font-size: .9rem; }
+    .app-nav-item {
+      padding: .5rem 1rem; color: rgba(255,255,255,.5); font-size: .78rem;
+      display: flex; align-items: center; gap: .5rem; cursor: default;
+    }
+    .app-nav-item.act { background: rgba(255,255,255,.1); color: #fff; font-weight: 600; border-left: 3px solid var(--blue2); }
+    .app-content { padding: 1.25rem; background: #f8fafc; }
+    .app-content h3 { font-size: .9rem; font-weight: 700; margin-bottom: 1rem; }
+    .ticket-row {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: .65rem 1rem; margin-bottom: .5rem;
+      display: flex; align-items: center; gap: .75rem; font-size: .75rem;
+    }
+    .t-badge { padding: .15rem .5rem; border-radius: 5px; font-size: .65rem; font-weight: 700; flex-shrink: 0; }
+    .t-open { background: #fef2f2; color: #dc2626; }
+    .t-pending { background: #fffbeb; color: #d97706; }
+    .t-solved { background: #f0fdf4; color: #16a34a; }
+    .t-title { flex: 1; font-weight: 500; }
+    .t-agent { color: var(--muted2); }
+    .app-stats { display: flex; gap: .75rem; margin-bottom: 1rem; }
+    .mini-stat { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: .6rem .9rem; flex: 1; }
+    .ms-num { font-size: 1.2rem; font-weight: 800; }
+    .ms-lbl { font-size: .65rem; color: var(--muted); }
+
+    /* LOGOS */
+    .logos { padding: 3rem 5%; text-align: center; border-bottom: 1px solid var(--border); }
+    .logos p { font-size: .8rem; color: var(--muted2); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.5rem; }
+    .logo-row { display: flex; justify-content: center; align-items: center; gap: 3rem; flex-wrap: wrap; }
+    .logo-item { font-size: .95rem; font-weight: 800; color: var(--border); letter-spacing: .03em; }
+
+    /* FEATURES */
+    .features { padding: 6rem 5%; background: var(--bg); }
+    .section-label { text-align: center; font-size: .78rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .75rem; }
+    .section-title { text-align: center; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 900; letter-spacing: -.02em; margin-bottom: .75rem; }
+    .section-sub { text-align: center; color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto 3.5rem; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .feat-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.75rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .feat-card:hover { border-color: var(--blue); transform: translateY(-4px); }
+    .feat-icon { font-size: 1.75rem; margin-bottom: 1rem; }
+    .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .feat-card p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+    /* STATS BAND */
+    .stats-band { background: var(--blue); padding: 4rem 5%; color: #fff; }
+    .stats-inner { display: flex; justify-content: center; gap: 5rem; max-width: 900px; margin: 0 auto; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-n { font-size: 2.75rem; font-weight: 900; }
+    .stat-l { font-size: .85rem; opacity: .75; margin-top: .2rem; }
+
+    /* PRICING */
+    .pricing { padding: 6rem 5%; background: var(--bg2); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; max-width: 900px; margin: 0 auto; }
+    .plan {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem; position: relative;
+    }
+    .plan.popular { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+    .popular-tag {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+      background: var(--blue); color: #fff;
+      padding: .25rem .9rem; border-radius: 99px; font-size: .72rem; font-weight: 700;
+    }
+    .plan-name { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .5rem; }
+    .plan-price { font-size: 2.5rem; font-weight: 900; margin-bottom: .25rem; }
+    .plan-price sup { font-size: 1.1rem; vertical-align: top; margin-top: .6rem; display: inline-block; }
+    .plan-price sub { font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .plan-desc { font-size: .82rem; color: var(--muted); margin-bottom: 1.5rem; }
+    .plan-btn {
+      display: block; width: 100%; text-align: center;
+      padding: .7rem; border-radius: 10px; font-size: .9rem; font-weight: 700;
+      cursor: pointer; text-decoration: none; border: none; margin-bottom: 1.5rem;
+      transition: opacity .15s;
+    }
+    .plan-btn.fill { background: var(--blue); color: #fff; }
+    .plan-btn.fill:hover { opacity: .88; }
+    .plan-btn.ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .plan-btn.ghost:hover { border-color: var(--blue); color: var(--blue); }
+    .plan-features { list-style: none; }
+    .plan-features li { padding: .4rem 0; font-size: .83rem; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: .5rem; }
+    .plan-features li:last-child { border-bottom: none; }
+    .plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+
+    /* TESTIMONIALS */
+    .testimonials { padding: 6rem 5%; background: var(--bg); }
+    .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .test-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.75rem;
+    }
+    .test-stars { color: #f59e0b; font-size: 1rem; margin-bottom: .75rem; }
+    .test-card p { font-size: .88rem; color: var(--text); line-height: 1.65; margin-bottom: 1.25rem; font-style: italic; }
+    .test-author { display: flex; align-items: center; gap: .75rem; }
+    .test-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), #a78bfa);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .85rem; flex-shrink: 0;
+    }
+    .test-name { font-size: .82rem; font-weight: 700; }
+    .test-role { font-size: .72rem; color: var(--muted); }
+
+    /* CTA */
+    .cta-section {
+      padding: 6rem 5%; text-align: center;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #fff;
+    }
+    .cta-section h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 900; margin-bottom: 1rem; }
+    .cta-section p { opacity: .8; margin-bottom: 2.5rem; font-size: 1rem; }
+    .btn-cta-white {
+      background: #fff; color: var(--blue);
+      border: none; padding: .85rem 2.25rem; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: transform .15s;
+    }
+    .btn-cta-white:hover { transform: translateY(-2px); }
+
+    /* FOOTER */
+    footer {
+      background: var(--text); color: rgba(255,255,255,.5);
+      padding: 3rem 5%; display: flex; align-items: center; justify-content: space-between;
+      font-size: .82rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo { color: #fff; font-weight: 800; font-size: 1rem; }
+    .footer-note { font-size: .75rem; color: rgba(255,255,255,.3); }
+
+    @media(max-width: 768px) {
+      .nav-links { display: none; }
+      .app-preview { grid-template-columns: 1fr; }
+      .app-sidebar { display: none; }
+      .stats-inner { gap: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ribbon">
+  🎨 This is a sample landing page — built by Alina Mitroshina as a portfolio demo.
+  <a href="../">← Back to Portfolio</a>
+</div>
+
+<nav>
+  <div class="logo"><div class="logo-icon">💬</div> FlowDesk</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-nav-ghost">Log in</button>
+    <button class="btn-nav">Start free trial</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🚀 New: AI-powered ticket routing</div>
+  <h1>Support that feels like<br /><em>magic, not misery</em></h1>
+  <p>FlowDesk brings all your customer conversations into one smart workspace. Resolve 40% more tickets, automatically.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-cta">Start for free →</a>
+    <a href="#features" class="btn-outline-lg">Watch demo</a>
+  </div>
+  <p class="hero-note">No credit card required · 14-day free trial · Cancel anytime</p>
+
+  <div class="hero-img">
+    <div class="fake-browser">
+      <div class="dot-row"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="url-bar">app.flowdesk.io/tickets</div>
+    </div>
+    <div class="app-preview">
+      <div class="app-sidebar">
+        <div class="app-logo">💬 FlowDesk</div>
+        <div class="app-nav-item act">📋 All Tickets</div>
+        <div class="app-nav-item">📥 My Queue</div>
+        <div class="app-nav-item">🤖 AI Suggested</div>
+        <div class="app-nav-item">📊 Analytics</div>
+        <div class="app-nav-item">⚙️ Settings</div>
+      </div>
+      <div class="app-content">
+        <div class="app-stats">
+          <div class="mini-stat"><div class="ms-num" style="color:#6366f1">247</div><div class="ms-lbl">Open tickets</div></div>
+          <div class="mini-stat"><div class="ms-num" style="color:#10b981">94%</div><div class="ms-lbl">Satisfaction</div></div>
+          <div class="mini-stat"><div class="ms-num" style="color:#f59e0b">1.8h</div><div class="ms-lbl">Avg. response</div></div>
+          <div class="mini-stat"><div class="ms-num" style="color:#8b5cf6">32</div><div class="ms-lbl">Resolved today</div></div>
+        </div>
+        <h3>Recent Tickets</h3>
+        <div class="ticket-row">
+          <span class="t-badge t-open">Open</span>
+          <span class="t-title">Can't access my account after password reset</span>
+          <span class="t-agent">Sarah M.</span>
+        </div>
+        <div class="ticket-row">
+          <span class="t-badge t-pending">Pending</span>
+          <span class="t-title">Refund request for duplicate charge #4821</span>
+          <span class="t-agent">James T.</span>
+        </div>
+        <div class="ticket-row">
+          <span class="t-badge t-solved">Solved</span>
+          <span class="t-title">Integration with Shopify not syncing orders</span>
+          <span class="t-agent">Ana R.</span>
+        </div>
+        <div class="ticket-row">
+          <span class="t-badge t-open">Open</span>
+          <span class="t-title">API rate limit exceeded on enterprise plan</span>
+          <span class="t-agent">🤖 AI Draft ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO BAR -->
+<div class="logos">
+  <p>Trusted by 2,000+ companies worldwide</p>
+  <div class="logo-row">
+    <div class="logo-item">STRIPE</div>
+    <div class="logo-item">SHOPIFY</div>
+    <div class="logo-item">NOTION</div>
+    <div class="logo-item">FIGMA</div>
+    <div class="logo-item">VERCEL</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Features</div>
+  <h2 class="section-title">Everything your team needs</h2>
+  <p class="section-sub">From AI-powered routing to deep analytics — FlowDesk handles the complexity so you don't have to.</p>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🤖</div>
+      <h3>AI Ticket Routing</h3>
+      <p>Automatically assign tickets to the right agent based on topic, language, and workload. Zero manual triage.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <h3>One Unified Inbox</h3>
+      <p>Email, chat, social media, and phone — all in one place. Your team sees everything, always in sync.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>Real-time Analytics</h3>
+      <p>Track response time, resolution rate, CSAT, and team performance with live dashboards and weekly reports.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💬</div>
+      <h3>Canned Responses + AI Draft</h3>
+      <p>AI suggests a full reply draft based on ticket context. Your agent edits and sends in one click.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔗</div>
+      <h3>100+ Integrations</h3>
+      <p>Slack, Jira, Shopify, Stripe, Zapier, HubSpot — connect your whole stack in minutes.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🛡️</div>
+      <h3>SLA Management</h3>
+      <p>Set response and resolution SLAs per priority. Get alerts before they breach. Stay compliant effortlessly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-n">40%</div><div class="stat-l">More tickets resolved</div></div>
+    <div class="stat"><div class="stat-n">2,000+</div><div class="stat-l">Companies worldwide</div></div>
+    <div class="stat"><div class="stat-n">94%</div><div class="stat-l">Average CSAT score</div></div>
+    <div class="stat"><div class="stat-n">1.8h</div><div class="stat-l">Average first response</div></div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-title">Simple, transparent pricing</h2>
+  <p class="section-sub">All plans include a 14-day free trial. No hidden fees.</p>
+  <div class="pricing-grid">
+    <div class="plan">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>$</sup>29<sub>/mo</sub></div>
+      <div class="plan-desc">Perfect for small teams just getting started.</div>
+      <a href="#" class="plan-btn ghost">Get started</a>
+      <ul class="plan-features">
+        <li>3 agents included</li>
+        <li>Email + chat channels</li>
+        <li>Basic analytics</li>
+        <li>1,000 tickets/month</li>
+        <li>Email support</li>
+      </ul>
+    </div>
+    <div class="plan popular">
+      <div class="popular-tag">Most popular</div>
+      <div class="plan-name">Growth</div>
+      <div class="plan-price"><sup>$</sup>79<sub>/mo</sub></div>
+      <div class="plan-desc">For growing teams that need more power and automation.</div>
+      <a href="#" class="plan-btn fill">Start free trial</a>
+      <ul class="plan-features">
+        <li>10 agents included</li>
+        <li>All channels + social</li>
+        <li>AI routing + drafts</li>
+        <li>Unlimited tickets</li>
+        <li>SLA management</li>
+        <li>Priority support</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price" style="font-size:1.75rem;padding-top:.5rem">Custom</div>
+      <div class="plan-desc">For large organizations with advanced needs.</div>
+      <a href="#" class="plan-btn ghost">Contact sales</a>
+      <ul class="plan-features">
+        <li>Unlimited agents</li>
+        <li>Dedicated account manager</li>
+        <li>Custom SLAs</li>
+        <li>SSO / SAML</li>
+        <li>On-premise option</li>
+        <li>99.99% SLA uptime</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-label">Reviews</div>
+  <h2 class="section-title">Loved by support teams</h2>
+  <p class="section-sub">Real feedback from people using FlowDesk every day.</p>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p>"We cut our average first response time from 6 hours to under 2. The AI draft feature alone saves each agent 40 minutes a day."</p>
+      <div class="test-author">
+        <div class="test-avatar">SK</div>
+        <div><div class="test-name">Sarah Kim</div><div class="test-role">Head of Support · Stripe</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p>"Onboarding was surprisingly easy. We migrated 5 years of tickets in a weekend. The team adopted it in days, not months."</p>
+      <div class="test-author">
+        <div class="test-avatar">JL</div>
+        <div><div class="test-name">James Lawson</div><div class="test-role">CTO · Buildify</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p>"CSAT went from 81% to 94% in three months. Our clients noticed the difference before we even told them we switched tools."</p>
+      <div class="test-author">
+        <div class="test-avatar">AR</div>
+        <div><div class="test-name">Ana Reyes</div><div class="test-role">VP Customer Success · Loom</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to transform your support?</h2>
+  <p>Join 2,000+ companies already using FlowDesk. No credit card required.</p>
+  <a href="#pricing" class="btn-cta-white">Start your free trial →</a>
+</section>
+
+<footer>
+  <div class="footer-logo">💬 FlowDesk</div>
+  <div>© 2024 FlowDesk, Inc. All rights reserved.</div>
+  <div class="footer-note">Built by <a href="../" style="color:rgba(255,255,255,.5)">Alina Mitroshina</a> as a portfolio demo</div>
+</footer>
+
+</body>
+</html>

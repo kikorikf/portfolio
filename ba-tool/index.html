@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA Tool — Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f8fafc; --white: #fff; --border: #e2e8f0;
+      --blue: #3b82f6; --blue-dark: #2563eb; --blue-light: #eff6ff;
+      --green: #10b981; --red: #ef4444; --yellow: #f59e0b;
+      --cyan: #06b6d4; --purple: #8b5cf6;
+      --text: #1e293b; --muted: #64748b; --muted2: #94a3b8;
+    }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* DEMO BANNER */
+    .demo-bar {
+      background: linear-gradient(90deg, #7c3aed, #3b82f6);
+      color: #fff; text-align: center; padding: .5rem;
+      font-size: .78rem; font-weight: 500; letter-spacing: .02em;
+    }
+
+    /* SIDEBAR */
+    .layout { display: flex; height: calc(100vh - 34px); }
+    .sidebar {
+      width: 220px; background: var(--white); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .sidebar-logo {
+      padding: 1.25rem 1rem; border-bottom: 1px solid var(--border);
+      font-weight: 800; font-size: 1rem; color: var(--blue-dark);
+    }
+    .sidebar-logo span { display: block; font-weight: 400; font-size: .72rem; color: var(--muted); margin-top: .1rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .6rem 1rem; color: var(--muted); cursor: pointer;
+      border-left: 3px solid transparent; font-size: .85rem;
+      transition: all .15s;
+    }
+    .nav-item:hover { background: var(--blue-light); color: var(--blue); }
+    .nav-item.active { background: var(--blue-light); color: var(--blue); border-left-color: var(--blue); font-weight: 600; }
+    .nav-section { padding: .75rem 1rem .3rem; font-size: .68rem; font-weight: 700; letter-spacing: .08em; color: var(--muted2); text-transform: uppercase; }
+    .sidebar-footer { margin-top: auto; padding: 1rem; border-top: 1px solid var(--border); }
+    .user-chip {
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .8rem; flex-shrink: 0;
+    }
+    .user-info { line-height: 1.2; }
+    .user-name { font-size: .82rem; font-weight: 600; }
+    .user-role { font-size: .72rem; color: var(--muted); }
+    .logout-btn {
+      margin-left: auto; font-size: .72rem; color: var(--muted);
+      background: none; border: none; cursor: pointer; padding: .3rem;
+    }
+    .logout-btn:hover { color: var(--red); }
+
+    /* MAIN */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar h1 { font-size: 1.1rem; font-weight: 700; }
+    .topbar-actions { display: flex; gap: .6rem; }
+    .btn {
+      padding: .45rem 1rem; border-radius: 8px; font-size: .82rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all .15s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+
+    .content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+    /* VIEWS */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* DASHBOARD */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.1rem 1.25rem;
+    }
+    .kpi-label { font-size: .75rem; color: var(--muted); margin-bottom: .4rem; }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; }
+    .kpi-trend { font-size: .72rem; color: var(--green); margin-top: .2rem; }
+
+    .table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-head { padding: .9rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-head h2 { font-size: .95rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; padding: .7rem 1rem; text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); }
+    td { padding: .75rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+    .title-link { color: var(--blue); font-weight: 600; cursor: pointer; font-size: .85rem; }
+    .title-link:hover { text-decoration: underline; }
+    .author { font-size: .72rem; color: var(--muted); margin-top: .1rem; }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      padding: .18rem .6rem; border-radius: 99px; font-size: .7rem; font-weight: 600; white-space: nowrap;
+    }
+    .badge.draft { background: #f1f5f9; color: #64748b; }
+    .badge.submitted { background: #eff6ff; color: #2563eb; }
+    .badge.ai_failed { background: #fef2f2; color: #dc2626; }
+    .badge.in_progress { background: #eff6ff; color: #2563eb; }
+    .badge.in_review { background: #fffbeb; color: #d97706; }
+    .badge.done { background: #f0fdf4; color: #16a34a; }
+    .badge.jira_created { background: #ecfeff; color: #0891b2; }
+    .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    .jira-key { font-family: monospace; font-size: .72rem; background: #ecfeff; color: #0891b2; padding: .15rem .5rem; border-radius: 5px; }
+    .score-chips { display: flex; gap: .3rem; flex-wrap: wrap; }
+    .sc { font-size: .68rem; padding: .15rem .45rem; border-radius: 5px; font-weight: 600; }
+    .sc.bv { background: #f0fdf4; color: #16a34a; }
+    .sc.ct { background: #fff7ed; color: #c2410c; }
+    .sc.rr { background: #faf5ff; color: #7c3aed; }
+
+    /* FORM VIEW */
+    .form-wrap { max-width: 700px; }
+    .steps-bar { display: flex; gap: 0; margin-bottom: 2rem; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .step {
+      flex: 1; padding: .6rem .75rem; background: var(--white); text-align: center;
+      font-size: .75rem; font-weight: 600; color: var(--muted);
+      border-right: 1px solid var(--border); cursor: pointer;
+    }
+    .step:last-child { border-right: none; }
+    .step.active { background: var(--blue); color: #fff; }
+    .step.done { background: var(--blue-light); color: var(--blue); }
+    .form-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+    .form-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: .3rem; }
+    .form-card .desc { font-size: .85rem; color: var(--muted); margin-bottom: 1.75rem; }
+    .field { margin-bottom: 1.25rem; }
+    .field label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: .4rem; }
+    .field input, .field textarea, .field select {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: .55rem .75rem; font-size: .85rem; color: var(--text);
+      outline: none; transition: border-color .2s; font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .scale-row { display: flex; align-items: center; gap: .6rem; }
+    .scale-label { font-size: .75rem; color: var(--muted); width: 70px; }
+    .scale-label.right { text-align: right; }
+    .radios { display: flex; gap: .3rem; }
+    .radio-opt { display: flex; flex-direction: column; align-items: center; gap: .2rem; cursor: pointer; }
+    .radio-opt input { accent-color: var(--blue); }
+    .radio-opt span { font-size: .7rem; color: var(--muted); }
+    .form-nav { display: flex; justify-content: space-between; margin-top: 1.5rem; }
+    .ai-result { border-radius: 12px; padding: 1rem 1.25rem; margin-top: 1.5rem; }
+    .ai-result.ok { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .ai-result.fail { background: #fef2f2; border: 1px solid #fecaca; }
+    .ai-result h4 { font-size: .85rem; font-weight: 700; margin-bottom: .5rem; }
+    .ai-result ul { list-style: none; }
+    .ai-result li { font-size: .8rem; padding: .2rem 0; }
+    .ai-result li::before { content: '→ '; color: var(--red); }
+    .ai-result.ok li::before { color: var(--green); }
+
+    /* PRIORITY VIEW */
+    .priority-list { max-width: 600px; }
+    .priority-item {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: .75rem; cursor: grab;
+      transition: box-shadow .15s;
+    }
+    .priority-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .drag-handle { color: var(--muted2); font-size: 1.1rem; cursor: grab; }
+    .pri-rank {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--blue-light); color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .85rem; flex-shrink: 0;
+    }
+    .pri-info { flex: 1; }
+    .pri-info h4 { font-size: .85rem; font-weight: 600; }
+    .pri-info p { font-size: .72rem; color: var(--muted); }
+    .pri-scores { display: flex; gap: .3rem; }
+
+    /* DETAIL VIEW */
+    .detail-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; gap: 1rem; }
+    .detail-header h2 { font-size: 1.2rem; font-weight: 700; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; }
+    .detail-section { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .detail-section h3 { font-size: .82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .75rem; }
+    .detail-field { margin-bottom: .75rem; }
+    .detail-field .dl { font-size: .75rem; color: var(--muted); margin-bottom: .2rem; }
+    .detail-field .dv { font-size: .85rem; }
+    .timeline { list-style: none; position: relative; }
+    .timeline::before { content:''; position:absolute; left:11px; top:4px; bottom:4px; width:2px; background: var(--border); }
+    .tl-item { display:flex; gap:.75rem; margin-bottom:.9rem; position:relative; }
+    .tl-dot { width:24px; height:24px; border-radius:50%; background:var(--blue-light); border:2px solid var(--blue); flex-shrink:0; z-index:1; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; color:var(--blue); }
+    .tl-dot.done { background:var(--green); border-color:var(--green); color:#fff; }
+    .tl-body { }
+    .tl-title { font-size:.82rem; font-weight:600; }
+    .tl-time { font-size:.72rem; color:var(--muted); }
+
+    /* LOGIN */
+    #login-screen {
+      position:fixed; inset:0; background:#f8fafc;
+      display:flex; align-items:center; justify-content:center; z-index:999;
+    }
+    .login-card {
+      background:#fff; border:1px solid var(--border); border-radius:20px;
+      padding:2.5rem; width:360px; box-shadow:0 20px 60px rgba(0,0,0,.08);
+    }
+    .login-card h1 { font-size:1.5rem; font-weight:800; margin-bottom:.3rem; }
+    .login-card .sub { color:var(--muted); font-size:.85rem; margin-bottom:2rem; }
+    .login-error { background:#fef2f2; color:var(--red); border-radius:8px; padding:.6rem .9rem; font-size:.8rem; margin-bottom:1rem; display:none; }
+    .demo-creds { background:#f8fafc; border-radius:10px; padding:.75rem 1rem; margin-top:1.25rem; }
+    .demo-creds p { font-size:.75rem; color:var(--muted); font-weight:600; margin-bottom:.4rem; }
+    .cred-btn {
+      display:block; width:100%; text-align:left;
+      background:#fff; border:1px solid var(--border);
+      border-radius:7px; padding:.4rem .7rem; margin-bottom:.35rem;
+      font-size:.75rem; cursor:pointer; transition:border-color .15s;
+      color:var(--text);
+    }
+    .cred-btn:hover { border-color:var(--blue); color:var(--blue); }
+    .role-tag { float:right; font-size:.65rem; background:var(--blue-light); color:var(--blue); padding:.1rem .4rem; border-radius:4px; font-weight:600; }
+
+    @media(max-width:900px){ .kpi-row{grid-template-columns:repeat(2,1fr)} .detail-grid{grid-template-columns:1fr} }
+    @media(max-width:600px){ .sidebar{display:none} }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>BA Tool</h1>
+    <p class="sub">Business Requirements Portal — Demo</p>
+    <div class="login-error" id="login-error">Invalid credentials</div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="login-email" value="business@demo.com" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" value="demo" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:.65rem" onclick="doLogin()">Sign in</button>
+    <div class="demo-creds">
+      <p>Quick access — click to fill:</p>
+      <button class="cred-btn" onclick="fillCreds('business@demo.com','demo')">business@demo.com / demo <span class="role-tag">Business</span></button>
+      <button class="cred-btn" onclick="fillCreds('analyst@demo.com','demo')">analyst@demo.com / demo <span class="role-tag">BA Analyst</span></button>
+      <button class="cred-btn" onclick="fillCreds('admin@demo.com','demo')">admin@demo.com / demo <span class="role-tag">Admin</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="demo-bar">🎯 LIVE DEMO — This is a fully interactive mock. No real backend, no data is saved. <a href="../" style="color:#fff;font-weight:700;margin-left:.5rem">← Back to Portfolio</a></div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">BA Tool <span>Business Requirements Portal</span></div>
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showView('dashboard',this)">📋 Dashboard</div>
+    <div class="nav-item" onclick="showView('new-request',this)">➕ New Request</div>
+    <div class="nav-section">Management</div>
+    <div class="nav-item" onclick="showView('priority',this)">⚖️ Priority Queue</div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="user-avatar">B</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">Business User</div>
+          <div class="user-role" id="user-role">Business</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">⎋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="view-title">Dashboard</h1>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="showView('new-request', document.querySelector('.nav-item:nth-child(5))'))">+ New Request</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Requests</div>
+            <div class="kpi-value" style="color:var(--blue)">12</div>
+            <div class="kpi-trend">↑ 3 this week</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">In Progress</div>
+            <div class="kpi-value" style="color:var(--yellow)">4</div>
+            <div class="kpi-trend">Active sprints</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Done</div>
+            <div class="kpi-value" style="color:var(--green)">6</div>
+            <div class="kpi-trend">↑ 2 this month</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">AI Failed</div>
+            <div class="kpi-value" style="color:var(--red)">2</div>
+            <div class="kpi-trend">Needs revision</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-head">
+            <h2>All Requests</h2>
+            <button class="btn btn-primary" onclick="showView('new-request', null)">+ New</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Title</th><th>Status</th><th>Assignee</th><th>Jira</th><th>Date</th><th>Scores</th>
+              </tr>
+            </thead>
+            <tbody id="submissions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NEW REQUEST -->
+      <div class="view" id="view-new-request">
+        <div class="form-wrap">
+          <div class="steps-bar">
+            <div class="step active" id="step-1">1. General</div>
+            <div class="step" id="step-2">2. Problem</div>
+            <div class="step" id="step-3">3. Solution</div>
+            <div class="step" id="step-4">4. Value</div>
+          </div>
+          <div class="form-card" id="form-step-1">
+            <h2>General Information</h2>
+            <p class="desc">Describe your initiative in a few words and select your department.</p>
+            <div class="field"><label>Initiative Title *</label><input type="text" id="f-title" placeholder="e.g. Automate contract signing via EDS" /></div>
+            <div class="field"><label>Department *</label>
+              <select id="f-dept">
+                <option>Contact Center</option><option>Retail Sales</option>
+                <option>Online Sales</option><option>Technical</option><option>Other</option>
+              </select>
+            </div>
+            <div class="field"><label>Stakeholder / Sponsor *</label><input type="text" id="f-sponsor" placeholder="Full name and position" /></div>
+            <div class="form-nav">
+              <span></span>
+              <button class="btn btn-primary" onclick="goStep(2)">Next →</button>
+            </div>
+          </div>
+
+          <div class="form-card" id="form-step-2" style="display:none">
+            <h2>Problem Statement</h2>
+            <p class="desc">Describe the current pain point and who is affected.</p>
+            <div class="field"><label>Problem Description *</label><textarea id="f-problem" placeholder="What is the current pain point? What process is broken?" rows="4"></textarea></div>
+            <div class="field"><label>Affected Parties *</label>
+              <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem">
+                <label style="display:flex;align-items:center;gap:.4rem;font-size:.82rem"><input type="checkbox" value="subscribers"/> Subscribers</label>
+                <label style="display:flex;align-items:center;gap:.4rem;font-size:.82rem"><input type="checkbox" value="cc_operators" checked/> CC Operators</label>
+                <label style="display:flex;align-items:center;gap:.4rem;font-size:.82rem"><input type="checkbox" value="managers"/> Branch Managers</label>
+                <label style="display:flex;align-items:center;gap:.4rem;font-size:.82rem"><input type="checkbox" value="installers"/> Installers</label>
+              </div>
+            </div>
+            <div class="form-nav">
+              <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+              <button class="btn btn-primary" onclick="goStep(3)">Next →</button>
+            </div>
+          </div>
+
+          <div class="form-card" id="form-step-3" style="display:none">
+            <h2>Expected Solution</h2>
+            <p class="desc">What do you expect the IT team to build or change?</p>
+            <div class="field"><label>Desired Outcome *</label><textarea id="f-solution" placeholder="Describe the expected system behavior after implementation." rows="4"></textarea></div>
+            <div class="field"><label>Success Criteria *</label><textarea id="f-criteria" placeholder="How will you measure success? Define KPIs." rows="3"></textarea></div>
+            <div class="form-nav">
+              <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+              <button class="btn btn-primary" onclick="goStep(4)">Next →</button>
+            </div>
+          </div>
+
+          <div class="form-card" id="form-step-4" style="display:none">
+            <h2>Business Value &amp; Priority</h2>
+            <p class="desc">Rate the importance of this initiative to help the BA team prioritize.</p>
+            <div class="field">
+              <label>Business Value (BV)</label>
+              <div class="scale-row">
+                <span class="scale-label">Low</span>
+                <div class="radios" id="bv-scale">
+                  <label class="radio-opt"><input type="radio" name="bv" value="1"/><span>1</span></label>
+                  <label class="radio-opt"><input type="radio" name="bv" value="2"/><span>2</span></label>
+                  <label class="radio-opt"><input type="radio" name="bv" value="3"/><span>3</span></label>
+                  <label class="radio-opt"><input type="radio" name="bv" value="4" checked/><span>4</span></label>
+                  <label class="radio-opt"><input type="radio" name="bv" value="5"/><span>5</span></label>
+                  <label class="radio-opt"><input type="radio" name="bv" value="6"/><span>6</span></label>
+                  <label class="radio-opt"><input type="radio" name="bv" value="7"/><span>7</span></label>
+                </div>
+                <span class="scale-label right">Critical</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Cost of Delay (CT)</label>
+              <div class="scale-row">
+                <span class="scale-label">Minimal</span>
+                <div class="radios">
+                  <label class="radio-opt"><input type="radio" name="ct" value="1"/><span>1</span></label>
+                  <label class="radio-opt"><input type="radio" name="ct" value="2"/><span>2</span></label>
+                  <label class="radio-opt"><input type="radio" name="ct" value="3" checked/><span>3</span></label>
+                  <label class="radio-opt"><input type="radio" name="ct" value="4"/><span>4</span></label>
+                  <label class="radio-opt"><input type="radio" name="ct" value="5"/><span>5</span></label>
+                  <label class="radio-opt"><input type="radio" name="ct" value="6"/><span>6</span></label>
+                  <label class="radio-opt"><input type="radio" name="ct" value="7"/><span>7</span></label>
+                </div>
+                <span class="scale-label right">Severe</span>
+              </div>
+            </div>
+            <div class="form-nav">
+              <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+              <button class="btn btn-primary" onclick="submitForm()">Submit &amp; Run AI →</button>
+            </div>
+            <div id="ai-result-block"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIORITY VIEW -->
+      <div class="view" id="view-priority">
+        <p style="color:var(--muted);margin-bottom:1rem;font-size:.85rem">Drag to reorder. Higher = more urgent.</p>
+        <div class="priority-list" id="priority-list"></div>
+      </div>
+
+      <!-- DETAIL VIEW -->
+      <div class="view" id="view-detail">
+        <div class="detail-header">
+          <div>
+            <button class="btn btn-ghost" style="margin-bottom:.75rem;font-size:.78rem" onclick="showView('dashboard',null)">← Back</button>
+            <h2 id="detail-title"></h2>
+          </div>
+          <div id="detail-badge"></div>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <div class="detail-section" id="detail-body"></div>
+          </div>
+          <div>
+            <div class="detail-section">
+              <h3>Status Timeline</h3>
+              <ul class="timeline" id="detail-timeline"></ul>
+            </div>
+            <div class="detail-section" id="detail-meta"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = {
+  'business@demo.com': { name:'Business User', role:'Business', avatar:'B' },
+  'analyst@demo.com':  { name:'Alina M. (BA)',  role:'BA Analyst', avatar:'A' },
+  'admin@demo.com':    { name:'Admin',           role:'Admin',      avatar:'Ad' },
+};
+
+const SUBMISSIONS = [
+  { id:'s1', title:'EDS integration for contract signing', dept:'Contact Center', status:'done', author:'Maria K.', jiraKey:'BA-101', jiraAssignee:'Dev Team Alpha', bv:7, ct:6, rr:0, createdAt:'2024-10-12', problem:'Operators manually print, scan and upload contracts. Takes 20 min per client.', solution:'Integrate EDS API into CRM. Auto-sign PDF on client confirmation.', criteria:'Contract time < 2 min. Zero paper. 100% digital.' },
+  { id:'s2', title:'AI chatbot for Tier-1 support queries', dept:'Online Sales', status:'in_review', author:'Daniyar S.', jiraKey:'BA-102', jiraAssignee:'ML Team', bv:6, ct:5, rr:0, createdAt:'2024-11-03', problem:'60% of support queries are Tier-1 FAQ — agents waste time on them.', solution:'Deploy LLM chatbot trained on FAQ. Escalate to human only for complex cases.', criteria:'Bot resolution rate > 60%. CSAT ≥ 4.2.' },
+  { id:'s3', title:'Real-time stock dashboard for retail stores', dept:'Retail Sales', status:'in_progress', author:'Asel N.', jiraKey:'BA-103', jiraAssignee:'Dev Team Beta', bv:5, ct:4, rr:0, createdAt:'2024-11-18', problem:'Store managers check stock manually by calling warehouse. Slow and error-prone.', solution:'Build live dashboard pulling from ERP every 5 min. Alert on low stock.', criteria:'Manager query time < 10 sec. Zero calls to warehouse.' },
+  { id:'s4', title:'Automated SMS notifications for outage alerts', dept:'Technical', status:'submitted', author:'Timur B.', jiraKey:null, jiraAssignee:null, bv:7, ct:7, rr:0, createdAt:'2024-12-01', problem:'Customers call CC during outages. CC overwhelmed. No proactive communication.', solution:'Trigger SMS to affected subscribers when outage detected in monitoring system.', criteria:'CC call volume during outages drops 40%. NPS improves.' },
+  { id:'s5', title:'Self-service tariff change in mobile app', dept:'Online Sales', status:'ai_failed', author:'Zarina A.', jiraKey:null, jiraAssignee:null, bv:4, ct:3, rr:0, createdAt:'2024-12-10', aiGaps:['Success criteria not defined','Affected users count missing','Integration points not specified'], problem:'Clients must call CC to change tariff. Long wait times.', solution:'Add tariff change screen in mobile app.', criteria:'' },
+  { id:'s6', title:'Installer scheduling optimization', dept:'Technical', status:'draft', author:'Ruslan M.', jiraKey:null, jiraAssignee:null, bv:3, ct:2, rr:0, createdAt:'2024-12-15', problem:'Installers assigned manually by dispatcher. Inefficient routing.', solution:'Algorithm to auto-assign based on location and availability.', criteria:'Installation slots per day +20%.' },
+];
+
+let currentUser = null;
+let currentStep = 1;
+
+function fillCreds(e, p) {
+  document.getElementById('login-email').value = e;
+  document.getElementById('login-pass').value = p;
+}
+
+function doLogin() {
+  const e = document.getElementById('login-email').value;
+  const p = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  if (USERS[e] && p === 'demo') {
+    currentUser = USERS[e];
+    document.getElementById('user-avatar').textContent = currentUser.avatar;
+    document.getElementById('user-name').textContent = currentUser.name;
+    document.getElementById('user-role').textContent = currentUser.role;
+    document.getElementById('login-screen').style.display = 'none';
+    renderTable();
+    renderPriority();
+  } else {
+    errEl.style.display = 'block';
+    setTimeout(() => errEl.style.display = 'none', 2500);
+  }
+}
+
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-email').value = 'business@demo.com';
+  document.getElementById('login-pass').value = 'demo';
+}
+
+const TITLES = { dashboard:'Dashboard', 'new-request':'New Request', priority:'Priority Queue', detail:'Request Detail' };
+function showView(name, navEl) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('view-title').textContent = TITLES[name] || name;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+}
+
+function statusBadge(s) {
+  const labels = { draft:'Draft', submitted:'Submitted', ai_failed:'AI Failed', in_progress:'In Progress', in_review:'In Review', done:'Done', jira_created:'Jira Created' };
+  return `<span class="badge ${s}">${labels[s] || s}</span>`;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('submissions-tbody');
+  tbody.innerHTML = SUBMISSIONS.map((s, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td>
+        <div class="title-link" onclick="showDetail('${s.id}')">${s.title}</div>
+        <div class="author">${s.author}</div>
+      </td>
+      <td>${statusBadge(s.status)}</td>
+      <td style="color:var(--muted)">${s.jiraAssignee || '—'}</td>
+      <td>${s.jiraKey ? `<span class="jira-key">${s.jiraKey}</span>` : '<span style="color:var(--muted2)">—</span>'}</td>
+      <td style="color:var(--muted2);font-size:.78rem">${s.createdAt}</td>
+      <td>
+        ${s.bv ? `<div class="score-chips"><span class="sc bv">BV:${s.bv}</span><span class="sc ct">CT:${s.ct}</span></div>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showDetail(id) {
+  const s = SUBMISSIONS.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('detail-title').textContent = s.title;
+  document.getElementById('detail-badge').innerHTML = statusBadge(s.status);
+  document.getElementById('detail-body').innerHTML = `
+    <h3>Request Details</h3>
+    <div class="detail-field"><div class="dl">Department</div><div class="dv">${s.dept}</div></div>
+    <div class="detail-field"><div class="dl">Author</div><div class="dv">${s.author}</div></div>
+    <div class="detail-field"><div class="dl">Problem Statement</div><div class="dv" style="color:var(--muted)">${s.problem}</div></div>
+    <div class="detail-field"><div class="dl">Expected Solution</div><div class="dv" style="color:var(--muted)">${s.solution}</div></div>
+    <div class="detail-field"><div class="dl">Success Criteria</div><div class="dv" style="color:var(--muted)">${s.criteria || '—'}</div></div>
+    ${s.aiGaps ? `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:.75rem 1rem;margin-top:.75rem"><b style="color:var(--red);font-size:.8rem">AI Validation Gaps</b><ul style="margin-top:.4rem;list-style:none">${s.aiGaps.map(g=>`<li style="font-size:.78rem;color:var(--red);padding:.1rem 0">→ ${g}</li>`).join('')}</ul></div>` : ''}
+  `;
+  const timelines = {
+    done: [['✓','Submitted','2024-10-12','done'],['✓','AI Validated','2024-10-13','done'],['✓','Jira Created','2024-10-14','done'],['✓','In Progress','2024-10-20','done'],['✓','Completed','2024-11-05','done']],
+    in_review: [['✓','Submitted','2024-11-03','done'],['✓','AI Validated','2024-11-04','done'],['✓','Jira Created','2024-11-05','done'],['✓','In Progress','2024-11-10','done'],['→','In Review','2024-11-25','']],
+    in_progress: [['✓','Submitted','2024-11-18','done'],['✓','AI Validated','2024-11-19','done'],['✓','Jira Created','2024-11-20','done'],['→','In Progress','2024-11-28','']],
+    submitted: [['✓','Submitted','2024-12-01','done'],['→','Awaiting AI','—','']],
+    ai_failed: [['✓','Submitted','2024-12-10','done'],['✗','AI Failed','2024-12-10','']],
+    draft: [['→','Draft','2024-12-15','']],
+  };
+  const tl = timelines[s.status] || [];
+  document.getElementById('detail-timeline').innerHTML = tl.map(([icon, title, time, cls]) =>
+    `<li class="tl-item"><div class="tl-dot ${cls}">${icon}</div><div class="tl-body"><div class="tl-title">${title}</div><div class="tl-time">${time}</div></div></li>`
+  ).join('');
+  document.getElementById('detail-meta').innerHTML = `
+    <h3>Metadata</h3>
+    <div class="detail-field"><div class="dl">Created</div><div class="dv">${s.createdAt}</div></div>
+    ${s.jiraKey ? `<div class="detail-field"><div class="dl">Jira</div><div class="dv"><span class="jira-key">${s.jiraKey}</span></div></div>` : ''}
+    ${s.jiraAssignee ? `<div class="detail-field"><div class="dl">Assignee</div><div class="dv">${s.jiraAssignee}</div></div>` : ''}
+    ${s.bv ? `<div class="detail-field"><div class="dl">Scores</div><div class="dv score-chips"><span class="sc bv">BV:${s.bv}</span><span class="sc ct">CT:${s.ct}</span></div></div>` : ''}
+  `;
+  showView('detail', null);
+}
+
+function renderPriority() {
+  const sorted = [...SUBMISSIONS].filter(s => s.bv > 0).sort((a,b) => (b.bv + b.ct) - (a.bv + a.ct));
+  document.getElementById('priority-list').innerHTML = sorted.map((s, i) => `
+    <div class="priority-item" draggable="true">
+      <span class="drag-handle">⠿</span>
+      <div class="pri-rank">${i+1}</div>
+      <div class="pri-info">
+        <h4>${s.title}</h4>
+        <p>${s.dept} · ${s.author}</p>
+      </div>
+      <div class="pri-scores">
+        <span class="sc bv">BV:${s.bv}</span>
+        <span class="sc ct">CT:${s.ct}</span>
+        ${statusBadge(s.status)}
+      </div>
+    </div>
+  `).join('');
+}
+
+function goStep(n) {
+  if (n === 2 && !document.getElementById('f-title').value.trim()) {
+    document.getElementById('f-title').focus(); return;
+  }
+  document.getElementById('form-step-' + currentStep).style.display = 'none';
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  document.getElementById('step-' + currentStep).classList.add('done');
+  currentStep = n;
+  document.getElementById('form-step-' + n).style.display = 'block';
+  document.getElementById('step-' + n).classList.add('active');
+  document.getElementById('step-' + n).classList.remove('done');
+}
+
+function submitForm() {
+  const title = document.getElementById('f-title').value.trim() || 'New Request';
+  const btn = document.querySelector('#form-step-4 .btn-primary');
+  btn.textContent = '⏳ Running AI validation...';
+  btn.disabled = true;
+  const block = document.getElementById('ai-result-block');
+  block.innerHTML = '';
+  setTimeout(() => {
+    const hasTitle = title.length > 10;
+    const hasSolution = document.getElementById('f-solution').value.trim().length > 20;
+    const hasCriteria = document.getElementById('f-criteria').value.trim().length > 10;
+    const passed = hasTitle && hasSolution && hasCriteria;
+    btn.textContent = 'Submit & Run AI →';
+    btn.disabled = false;
+    if (passed) {
+      block.innerHTML = `<div class="ai-result ok"><h4>✅ AI Validation Passed</h4><p style="font-size:.82rem;color:var(--green)">All required fields are complete. Your request has been submitted and a Jira ticket will be created shortly.</p></div>`;
+    } else {
+      const gaps = [];
+      if (!hasSolution) gaps.push('Expected solution is too short or missing');
+      if (!hasCriteria) gaps.push('Success criteria not defined');
+      block.innerHTML = `<div class="ai-result fail"><h4>❌ AI Validation Failed</h4><p style="font-size:.8rem;color:var(--red);margin-bottom:.5rem">Please fix the following gaps:</p><ul>${gaps.map(g=>`<li>${g}</li>`).join('')}</ul></div>`;
+    }
+  }, 2000);
+}
+
+// auto-login for demo feel — shows login screen first
+document.getElementById('login-screen').style.display = 'flex';
+</script>
+</body>
+</html>
