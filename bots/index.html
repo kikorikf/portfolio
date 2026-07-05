@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Bots — Alina Mitroshina</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --bg2: #111118; --card: #16161f; --border: #ffffff12;
+      --blue: #229ED9; --blue2: #54a9eb; --blue-light: rgba(34,158,217,.12);
+      --accent: #7c6ef7; --accent2: #a78bfa;
+      --green: #34d399; --red: #f87171; --yellow: #fbbf24;
+      --text: #e2e8f0; --muted: #94a3b8;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* BACK BAR */
+    .back-bar {
+      background: rgba(255,255,255,.04); border-bottom: 1px solid var(--border);
+      padding: .6rem 2rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .back-link { color: var(--muted); text-decoration: none; font-size: .82rem; transition: color .2s; }
+    .back-link:hover { color: var(--text); }
+    .page-tag { font-size: .72rem; color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+    /* HERO */
+    .hero { padding: 5rem 2rem 3rem; text-align: center; position: relative; overflow: hidden; }
+    .hero::before {
+      content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(34,158,217,.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .tg-icon {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: linear-gradient(135deg, #229ED9, #54a9eb);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; margin: 0 auto 1.5rem;
+      box-shadow: 0 8px 32px rgba(34,158,217,.35);
+    }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-bottom: .75rem; }
+    .hero p { color: var(--muted); font-size: 1rem; max-width: 520px; margin: 0 auto; }
+
+    /* BOTS GRID */
+    .bots-section { max-width: 1000px; margin: 0 auto; padding: 3rem 2rem; }
+    .bots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 1.5rem; }
+
+    .bot-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      transition: border-color .2s, transform .2s;
+    }
+    .bot-card:hover { border-color: var(--blue); transform: translateY(-3px); }
+
+    .bot-header {
+      padding: 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .bot-avatar {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+    }
+    .bot-avatar.red { background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 4px 16px rgba(239,68,68,.3); }
+    .bot-avatar.purple { background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 4px 16px rgba(139,92,246,.3); }
+    .bot-title { flex: 1; }
+    .bot-title h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: .2rem; }
+    .bot-title .handle { font-size: .8rem; color: var(--blue2); font-family: monospace; }
+    .live-badge {
+      display: flex; align-items: center; gap: .35rem;
+      background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.25);
+      color: var(--green); border-radius: 99px;
+      padding: .25rem .7rem; font-size: .7rem; font-weight: 700; flex-shrink: 0;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    .bot-body { padding: 1.5rem; }
+    .bot-desc { font-size: .88rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.65; }
+
+    /* COMMANDS */
+    .commands { margin-bottom: 1.5rem; }
+    .commands h4 { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .6rem; }
+    .cmd-row {
+      display: flex; align-items: flex-start; gap: .75rem;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border);
+      border-radius: 10px; padding: .65rem .9rem; margin-bottom: .5rem;
+    }
+    .cmd-name { font-family: monospace; color: var(--blue2); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+    .cmd-desc { font-size: .8rem; color: var(--muted); }
+
+    /* HOW IT WORKS */
+    .how { margin-bottom: 1.5rem; }
+    .how h4 { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .75rem; }
+    .flow { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .flow-step {
+      background: rgba(255,255,255,.04); border: 1px solid var(--border);
+      border-radius: 8px; padding: .4rem .75rem; font-size: .75rem;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .flow-arrow { color: var(--muted); font-size: .8rem; }
+
+    /* STACK */
+    .stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.5rem; }
+    .stack-tag {
+      background: rgba(124,110,247,.1); color: var(--accent2);
+      border-radius: 6px; padding: .2rem .65rem; font-size: .75rem; font-weight: 500;
+    }
+
+    /* MSG PREVIEW */
+    .msg-preview { margin-bottom: 1.5rem; }
+    .msg-preview h4 { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .6rem; }
+    .tg-msg {
+      background: rgba(34,158,217,.08); border: 1px solid rgba(34,158,217,.15);
+      border-radius: 12px 12px 12px 4px; padding: .9rem 1.1rem;
+      font-size: .8rem; line-height: 1.6; font-family: monospace;
+    }
+    .tg-msg .msg-header { font-weight: 700; color: var(--blue2); margin-bottom: .3rem; font-size: .78rem; }
+
+    .bot-actions { display: flex; gap: .75rem; }
+    .btn-tg {
+      flex: 1; text-align: center; text-decoration: none;
+      background: var(--blue); color: #fff;
+      border-radius: 10px; padding: .6rem 1rem; font-size: .82rem; font-weight: 700;
+      transition: opacity .2s;
+    }
+    .btn-tg:hover { opacity: .85; }
+    .btn-ghost {
+      flex: 1; text-align: center; text-decoration: none;
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: .6rem 1rem; font-size: .82rem; font-weight: 600;
+      transition: border-color .2s;
+    }
+    .btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ABOUT */
+    .about-section {
+      max-width: 1000px; margin: 0 auto; padding: 0 2rem 4rem;
+    }
+    .about-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;
+    }
+    .about-item h4 { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .5rem; }
+    .about-item p { font-size: .85rem; color: var(--text); }
+
+    footer {
+      text-align: center; padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .8rem;
+    }
+
+    @media(max-width: 600px) {
+      .bots-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="back-bar">
+  <a href="../" class="back-link">← Back to Portfolio</a>
+  <span class="page-tag">Telegram Bots</span>
+</div>
+
+<div class="hero">
+  <div class="tg-icon">🤖</div>
+  <h1>Telegram Bots</h1>
+  <p>Production bots built for real business workflows — monitoring, alerting, and automation at scale.</p>
+</div>
+
+<div class="bots-section">
+  <div class="bots-grid">
+
+    <!-- BOT 1: MASSIVE INCIDENTS -->
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar red">🚨</div>
+        <div class="bot-title">
+          <h2>Massive Incidents Alert Bot</h2>
+          <div class="handle">@massproblemalert_ktbot</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span> Live</div>
+      </div>
+      <div class="bot-body">
+        <p class="bot-desc">
+          Production monitoring bot for a telecom company. Polls the internal incident management system every 3 minutes and instantly notifies all subscribed operators about new massive network outages. Used daily by technical support teams.
+        </p>
+
+        <div class="commands">
+          <h4>Commands</h4>
+          <div class="cmd-row">
+            <span class="cmd-name">/start</span>
+            <span class="cmd-desc">Subscribe to alerts. The bot saves your chat ID and adds you to the broadcast list.</span>
+          </div>
+          <div class="cmd-row">
+            <span class="cmd-name">/accidents</span>
+            <span class="cmd-desc">On-demand: fetch and display all current massive outages with status and timeline.</span>
+          </div>
+        </div>
+
+        <div class="how">
+          <h4>How it works</h4>
+          <div class="flow">
+            <div class="flow-step">⏱️ Every 3 min</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">🔍 Poll incidents API</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">🗃️ Check vs PostgreSQL</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">📨 Broadcast to all users</div>
+          </div>
+        </div>
+
+        <div class="msg-preview">
+          <h4>Sample alert message</h4>
+          <div class="tg-msg">
+            <div class="msg-header">🚨 New massive incident detected</div>
+            <b>#4821</b> — FTTH outage<br/>
+            📍 <b>Filial:</b> Almaty North<br/>
+            🏷️ <b>Type:</b> Cable damage<br/>
+            📅 <b>Period:</b> 05.07 10:00 → 05.07 18:00<br/>
+            🔴 <b>Status:</b> Active right now<br/>
+            📝 Fiber cut on Abay Ave, sector 12. Repair crew dispatched.
+          </div>
+        </div>
+
+        <div class="stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">aiogram 3</span>
+          <span class="stack-tag">PostgreSQL</span>
+          <span class="stack-tag">asyncio</span>
+          <span class="stack-tag">Docker Compose</span>
+          <span class="stack-tag">REST API</span>
+        </div>
+
+        <div class="bot-actions">
+          <a href="https://t.me/massproblemalert_ktbot" target="_blank" class="btn-tg">💬 Open in Telegram</a>
+          <a href="../" class="btn-ghost">← Portfolio</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOT 2: CYBERBALA -->
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar purple">🧠</div>
+        <div class="bot-title">
+          <h2>CyberBala Bot</h2>
+          <div class="handle">@cyberbala_bot</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span> Live</div>
+      </div>
+      <div class="bot-body">
+        <p class="bot-desc">
+          Educational Telegram bot built for a digital literacy initiative. Delivers interactive content, quizzes, and learning modules directly in Telegram — no app download required. Designed for children and teens learning about cybersecurity and digital safety.
+        </p>
+
+        <div class="commands">
+          <h4>Commands</h4>
+          <div class="cmd-row">
+            <span class="cmd-name">/start</span>
+            <span class="cmd-desc">Welcome flow — introduces the bot and starts the learning journey.</span>
+          </div>
+          <div class="cmd-row">
+            <span class="cmd-name">/quiz</span>
+            <span class="cmd-desc">Launch an interactive quiz on digital safety topics with instant feedback.</span>
+          </div>
+          <div class="cmd-row">
+            <span class="cmd-name">/lesson</span>
+            <span class="cmd-desc">Access structured learning modules on cybersecurity topics.</span>
+          </div>
+        </div>
+
+        <div class="how">
+          <h4>How it works</h4>
+          <div class="flow">
+            <div class="flow-step">👤 User sends command</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">🧠 Bot processes</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">📚 Delivers content</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">✅ Tracks progress</div>
+          </div>
+        </div>
+
+        <div class="msg-preview">
+          <h4>Sample interaction</h4>
+          <div class="tg-msg">
+            <div class="msg-header">🧠 CyberBala — Digital Safety Quiz</div>
+            <b>Question 3 of 10</b><br/><br/>
+            You received a message: <i>"You won a prize! Click the link to claim."</i><br/><br/>
+            What do you do?<br/>
+            🅰️ Click the link immediately<br/>
+            🅱️ Ignore and delete the message<br/>
+            🅲️ Tell a trusted adult first<br/>
+            🅳️ Forward it to friends
+          </div>
+        </div>
+
+        <div class="stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">aiogram 3</span>
+          <span class="stack-tag">PostgreSQL</span>
+          <span class="stack-tag">FSM</span>
+          <span class="stack-tag">Docker</span>
+          <span class="stack-tag">Inline keyboards</span>
+        </div>
+
+        <div class="bot-actions">
+          <a href="https://t.me/cyberbala_bot" target="_blank" class="btn-tg">💬 Open in Telegram</a>
+          <a href="../" class="btn-ghost">← Portfolio</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="about-section">
+  <div class="about-box">
+    <div class="about-item">
+      <h4>Architecture pattern</h4>
+      <p>Both bots follow the same clean architecture: aiogram for Telegram API, asyncio for background tasks, PostgreSQL for persistence, Docker Compose for deployment.</p>
+    </div>
+    <div class="about-item">
+      <h4>Why Telegram bots?</h4>
+      <p>Telegram bots integrate seamlessly into existing team workflows — no new app to install. Perfect for internal alerting, education, and business automation.</p>
+    </div>
+    <div class="about-item">
+      <h4>Need a bot?</h4>
+      <p>I build custom Telegram bots for notifications, forms, onboarding flows, internal tools, and AI-powered assistants. Deployed on your server or cloud.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Built by <a href="../" style="color:var(--muted)">Alina Mitroshina</a> · <a href="https://t.me/massproblemalert_ktbot" target="_blank" style="color:var(--blue2)">@massproblemalert_ktbot</a> · <a href="https://t.me/cyberbala_bot" target="_blank" style="color:var(--blue2)">@cyberbala_bot</a></p>
+</footer>
+
+</body>
+</html>
